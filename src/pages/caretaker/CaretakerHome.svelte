@@ -60,13 +60,46 @@
     Number(summaryData?.occupancy?.maintenance ?? 0),
   );
 
+  let ticketWaitingCount = $derived.by(() => {
+    if (summaryData?.active_tickets?.pending !== undefined) {
+      return Number(summaryData.active_tickets.pending);
+    }
+    if (summaryData?.active_tickets?.waiting !== undefined) {
+      return Number(summaryData.active_tickets.waiting);
+    }
+    return formattedTickets.filter((t) => t.rawStatus === "pending").length;
+  });
+
+  let ticketInProgressCount = $derived.by(() => {
+    if (summaryData?.active_tickets?.in_progress !== undefined) {
+      return Number(summaryData.active_tickets.in_progress);
+    }
+    return formattedTickets.filter((t) => t.rawStatus === "in_progress").length;
+  });
+
+  let ticketCompletedCount = $derived.by(() => {
+    if (summaryData?.active_tickets?.resolved !== undefined) {
+      return Number(summaryData.active_tickets.resolved);
+    }
+    if (summaryData?.active_tickets?.completed !== undefined) {
+      return Number(summaryData.active_tickets.completed);
+    }
+    return formattedTickets.filter(
+      (t) => t.rawStatus === "resolved" || t.rawStatus === "completed",
+    ).length;
+  });
+
   let activeTicketCount = $derived.by(() => {
     const fromSummary = Number(summaryData?.active_tickets?.count);
     if (Number.isFinite(fromSummary) && summaryData?.active_tickets) {
       return fromSummary;
     }
-    return formattedTickets.filter((t) => t.rawStatus !== "resolved").length;
+    return ticketWaitingCount + ticketInProgressCount;
   });
+
+  let ticketStatusSummaryText = $derived(
+    `${ticketWaitingCount} menunggu konfirmasi · ${ticketInProgressCount} diproses · ${ticketCompletedCount} selesai`,
+  );
 
   let activeContractsCount = $derived(Number(activeContractsTotal ?? 0));
   let pendingContractsCount = $derived(
@@ -297,7 +330,9 @@
         <div class="kpi-value">
           {summaryLoading ? "..." : activeTicketCount}
         </div>
-        <div class="kpi-subtext">Menunggu Konfirmasi / Diproses</div>
+        <div class="kpi-subtext">
+          {summaryLoading ? "Memuat data tiket..." : ticketStatusSummaryText}
+        </div>
         <a
           href="#/caretaker/maintenance"
           class="kpi-link"

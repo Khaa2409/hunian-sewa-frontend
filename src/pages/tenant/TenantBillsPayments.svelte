@@ -219,6 +219,17 @@
       return "paid";
     }
 
+    const contractStatus = String(
+      item?.contract_status || item?.contract?.status || "",
+    )
+      .trim()
+      .toLowerCase();
+
+    // Kontrak yang masih pending menunggu pembayaran pertama untuk aktif, belum dihitung terlambat
+    if (contractStatus === "pending") {
+      return "unpaid";
+    }
+
     if (
       raw === "overdue" ||
       raw === "late" ||
@@ -230,9 +241,22 @@
 
     const dueRaw = item?.due_date;
     if (dueRaw) {
-      const dueDate = new Date(dueRaw);
-      if (!Number.isNaN(dueDate.getTime()) && dueDate.getTime() < Date.now()) {
-        return "overdue";
+      const dueMatch = String(dueRaw).trim().match(/^(\d{4}-\d{2}-\d{2})/);
+      if (dueMatch) {
+        const todayWib = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Jakarta",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date());
+        if (dueMatch[1] < todayWib) {
+          return "overdue";
+        }
+      } else {
+        const dueDate = new Date(dueRaw);
+        if (!Number.isNaN(dueDate.getTime()) && dueDate.getTime() < Date.now()) {
+          return "overdue";
+        }
       }
     }
 

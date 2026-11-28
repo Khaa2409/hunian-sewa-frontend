@@ -19,6 +19,11 @@
   /**
    * @typedef {Object} ActiveTicketsSummary
    * @property {number} [count]
+   * @property {number} [pending]
+   * @property {number} [waiting]
+   * @property {number} [in_progress]
+   * @property {number} [resolved]
+   * @property {number} [completed]
    */
 
   /**
@@ -125,10 +130,6 @@
   );
   let occupancyMaintenance = $derived(
     Number(safeSummary.occupancy?.maintenance ?? 0),
-  );
-
-  let activeTicketCount = $derived(
-    Number(safeSummary.active_tickets?.count ?? 0),
   );
 
   let periodTotal = $derived(
@@ -356,6 +357,44 @@
     );
   });
 
+  let ticketWaitingCount = $derived.by(() => {
+    if (safeSummary.active_tickets?.pending !== undefined) {
+      return Number(safeSummary.active_tickets.pending);
+    }
+    if (safeSummary.active_tickets?.waiting !== undefined) {
+      return Number(safeSummary.active_tickets.waiting);
+    }
+    return formattedTickets.filter((t) => t.normalizedStatus === "waiting").length;
+  });
+
+  let ticketInProgressCount = $derived.by(() => {
+    if (safeSummary.active_tickets?.in_progress !== undefined) {
+      return Number(safeSummary.active_tickets.in_progress);
+    }
+    return formattedTickets.filter((t) => t.normalizedStatus === "in_progress").length;
+  });
+
+  let ticketCompletedCount = $derived.by(() => {
+    if (safeSummary.active_tickets?.resolved !== undefined) {
+      return Number(safeSummary.active_tickets.resolved);
+    }
+    if (safeSummary.active_tickets?.completed !== undefined) {
+      return Number(safeSummary.active_tickets.completed);
+    }
+    return formattedTickets.filter((t) => t.normalizedStatus === "completed").length;
+  });
+
+  let activeTicketCount = $derived.by(() => {
+    if (safeSummary.active_tickets?.count !== undefined) {
+      return Number(safeSummary.active_tickets.count);
+    }
+    return ticketWaitingCount + ticketInProgressCount;
+  });
+
+  let ticketStatusSummaryText = $derived(
+    `${ticketWaitingCount} menunggu konfirmasi · ${ticketInProgressCount} diproses · ${ticketCompletedCount} selesai`,
+  );
+
   async function loadOwnerSummary() {
     summaryLoading = true;
     summaryError = "";
@@ -500,7 +539,9 @@
         <div class="kpi-value">
           {summaryLoading ? "..." : activeTicketCount}
         </div>
-        <div class="kpi-subtext">Menunggu Konfirmasi / Diproses</div>
+        <div class="kpi-subtext">
+          {summaryLoading ? "Memuat data tiket..." : ticketStatusSummaryText}
+        </div>
         <a
           href="#/owner/maintenance"
           class="kpi-link"
@@ -568,7 +609,9 @@
         <div class="mobile-kpi-value">
           {summaryLoading ? "..." : `${activeTicketCount} Tiket`}
         </div>
-        <div class="mobile-kpi-subtext">Menunggu Konfirmasi / Diproses</div>
+        <div class="mobile-kpi-subtext">
+          {summaryLoading ? "Memuat..." : ticketStatusSummaryText}
+        </div>
         <a
           href="#/owner/maintenance"
           class="mobile-kpi-link"
