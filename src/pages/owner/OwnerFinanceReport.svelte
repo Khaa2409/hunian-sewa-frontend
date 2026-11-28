@@ -50,6 +50,7 @@
    * @property {number} progressPercent
    * @property {string} trendUnit
    * @property {FinanceTrendItem[]} trend
+   * @property {string[]} monthlyPeriods
    * @property {number} totalEntriesCount
    * @property {FinanceRoomItem[]} rooms
    */
@@ -86,11 +87,37 @@
   let currentPage = $state(1);
   const pageSize = 10;
 
-  /** @type {PeriodOption[]} */
-  let periodOptions = $state([]);
-
   /** @type {FinanceReportViewModel | null} */
   let reportData = $state(null);
+
+  /**
+   * Menambah atau mengurangi periode YYYY-MM sebanyak offset bulan.
+   * @param {string} periodKey
+   * @param {number} offset
+   * @returns {string}
+   */
+  function addMonths(periodKey, offset) {
+    const [year, month] = periodKey.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1 + offset, 1));
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+  }
+
+  /** @type {PeriodOption[]} */
+  let periodOptions = $derived.by(() => {
+    const currentPeriod = getCurrentWibPeriod();
+    /** @type {Set<string>} */
+    const values = new Set();
+    for (let i = 0; i < 12; i++) {
+      values.add(addMonths(currentPeriod, -i));
+    }
+    for (const period of reportData?.monthlyPeriods ?? []) {
+      values.add(period);
+    }
+    if (selectedPeriod) values.add(selectedPeriod);
+    return Array.from(values)
+      .sort((a, b) => b.localeCompare(a))
+      .map((value) => ({ value, label: formatPeriodLabel(value) }));
+  });
 
   let displayOwnerName = $derived($currentUser?.name || "Bu Ratna");
   let displayOwnerRole = $derived.by(() => {
@@ -178,14 +205,6 @@
     if (!root || typeof root !== "object") return null;
 
     const monthlyArr = Array.isArray(root.monthly) ? root.monthly : [];
-    if (monthlyArr.length > 0) {
-      periodOptions = monthlyArr
-        .filter((/** @type {any} */ m) => m?.periode)
-        .map((/** @type {any} */ m) => ({
-          value: String(m.periode),
-          label: formatPeriodLabel(String(m.periode)),
-        }));
-    }
 
     const totals = root.totals || {};
     const invoiceCount = toNumber(totals.invoice_count, 0);
@@ -272,6 +291,9 @@
       progressPercent: pctNum,
       trendUnit: "juta rupiah",
       trend,
+      monthlyPeriods: monthlyArr
+        .filter((/** @type {any} */ m) => m?.periode)
+        .map((/** @type {any} */ m) => String(m.periode)),
       totalEntriesCount: rooms.length,
       rooms,
     };
@@ -296,6 +318,7 @@
         progressPercent: 0,
         trendUnit: "juta rupiah",
         trend: [],
+        monthlyPeriods: [],
         totalEntriesCount: 0,
         rooms: [],
       }
