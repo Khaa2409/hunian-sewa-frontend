@@ -621,11 +621,6 @@
           </table>
         </div>
 
-        <p class="card-footnote">
-          Status Terisi/Kosong mengikuti kontrak aktif. Maintenance hanya manual
-          dan wajib konfirmasi. Harga hanya dapat diubah Pemilik.
-        </p>
-
         <div class="pagination-bar">
           <span class="pagination-summary">
             Menampilkan {(currentPage - 1) * perPage + 1}–{Math.min(

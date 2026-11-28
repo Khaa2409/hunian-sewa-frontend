@@ -1423,11 +1423,6 @@
             </table>
           </div>
 
-          <p class="table-footnote">
-            Nomor kamar diambil otomatis dari kontrak aktif. Ubah status ke
-            Diproses saat teknisi mulai menangani.
-          </p>
-
           <div class="pagination-bar">
             <span class="pagination-summary">
               Menampilkan {(currentPage - 1) * perPage + 1}–{Math.min(

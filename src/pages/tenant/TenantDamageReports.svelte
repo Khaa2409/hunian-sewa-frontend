@@ -1284,11 +1284,6 @@
             </table>
           </div>
 
-          <p class="table-footnote">
-            Kamar terisi otomatis sesuai kontrak aktif. Penyebab atau status
-            tiket diatur pengelola.
-          </p>
-
           <div class="pagination-bar">
             <span class="pagination-info">
               {#if totalCount > 0}

@@ -1403,12 +1403,6 @@
             </table>
           </div>
 
-          <p class="table-footnote">
-            Kontrak baru berstatus Menunggu Pembayaran sampai invoice pertama
-            lunas. Akhiri kontrak mengembalikan kamar ke Kosong dan membatalkan
-            invoice terbuka.
-          </p>
-
           <div class="pagination-bar">
             <span class="pagination-summary">
               {#if paginationMeta.total > 0}

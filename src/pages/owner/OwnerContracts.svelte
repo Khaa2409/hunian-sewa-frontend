@@ -982,8 +982,7 @@
                               formatRupiah(pay.amount || pay.gross_amount)}
                           </div>
                         </div>
-                        <span
-                          class="status-pill {getPaymentStatusClass(pay)}"
+                        <span class="status-pill {getPaymentStatusClass(pay)}"
                           >{getPaymentStatusLabel(pay)}</span
                         >
                       </div>
@@ -1620,12 +1619,6 @@
               </tbody>
             </table>
           </div>
-
-          <p class="table-footnote">
-            Kontrak baru berstatus Menunggu Pembayaran sampai invoice pertama
-            lunas. Akhiri kontrak mengembalikan kamar ke Kosong dan membatalkan
-            invoice terbuka.
-          </p>
 
           <div class="pagination-bar">
             <span class="pagination-summary">

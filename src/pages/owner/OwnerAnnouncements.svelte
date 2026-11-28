@@ -897,11 +897,6 @@
               </div>
             {/if}
 
-            <p class="card-footnote">
-              Pengumuman Urgent tampil paling atas di beranda penghuni. Hapus
-              pengumuman wajib konfirmasi.
-            </p>
-
             <div class="pagination-bar">
               <span class="pagination-summary">
                 Menampilkan {announcements.length > 0

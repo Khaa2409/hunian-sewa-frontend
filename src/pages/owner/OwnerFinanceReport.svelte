@@ -798,11 +798,6 @@
             </table>
           </div>
 
-          <p class="desktop-table-footnote">
-            Hanya Pemilik yang dapat melihat laporan keuangan. Data mengikuti
-            tagihan yang jatuh tempo pada periode terpilih.
-          </p>
-
           <div class="desktop-pagination-row">
             <span class="pagination-info">
               Menampilkan {showingStart}-{showingEnd} dari {totalRoomsCount} tagihan
