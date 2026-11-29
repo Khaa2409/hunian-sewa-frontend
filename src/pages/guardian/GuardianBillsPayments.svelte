@@ -981,13 +981,6 @@
                 <div class="summary-cta-group">
                   <button
                     type="button"
-                    class="btn-outline"
-                    onclick={() => (activeBill = null)}
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="button"
                     class="btn-brown mobile-full-btn"
                     onclick={() => openCheckoutView(activeBill)}
                   >
