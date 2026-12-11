@@ -25,7 +25,7 @@
    * @property {string} title
    * @property {string} subtitle
    * @property {string} dateLabel
-   * @property {'urgent' | 'routine'} tagType
+   * @property {'urgent' | 'routine' | 'maintenance'} tagType
    * @property {string} tagLabel
    */
 
@@ -383,13 +383,31 @@
    */
   function normalizeAnnouncement(raw, idx) {
     const priorityRaw = String(
-      raw?.priority ?? raw?.type ?? raw?.category ?? "",
+      raw?.category ?? raw?.priority ?? raw?.tag ?? raw?.type ?? "",
     ).toLowerCase();
     const isUrgent =
       priorityRaw.includes("urgent") ||
       priorityRaw.includes("mendesak") ||
       priorityRaw.includes("darurat") ||
+      priorityRaw.includes("penting") ||
       Boolean(raw?.is_urgent);
+    const isMaintenance =
+      !isUrgent &&
+      (priorityRaw.includes("maintenance") ||
+        priorityRaw.includes("perbaikan") ||
+        priorityRaw.includes("perawatan"));
+
+    /** @type {'urgent' | 'routine' | 'maintenance'} */
+    const tagType = isUrgent
+      ? "urgent"
+      : isMaintenance
+        ? "maintenance"
+        : "routine";
+    const tagLabel = isUrgent
+      ? "Urgent"
+      : isMaintenance
+        ? "Maintenance"
+        : "Rutin";
 
     const dateRaw = raw?.published_at || raw?.created_at || raw?.date || "";
     const timeOrMeta = raw?.meta || raw?.schedule || raw?.location || "";
@@ -406,8 +424,8 @@
             ? formattedDate
             : timeOrMeta),
       dateLabel: raw?.date_label || formattedDate,
-      tagType: isUrgent ? "urgent" : "routine",
-      tagLabel: isUrgent ? "Urgent" : "Rutin",
+      tagType,
+      tagLabel,
     };
   }
 
@@ -829,7 +847,15 @@
           {#each announcements as item (item.id)}
             <div class="announcement-row">
               <div class="announcement-left">
-                <span class="tag-pill {item.tagType}">{item.tagLabel}</span>
+                <span
+                  class="tag-pill {item.tagType === 'urgent'
+                    ? 'tag-urgent'
+                    : item.tagType === 'maintenance'
+                      ? 'tag-maintenance'
+                      : 'tag-routine'}"
+                >
+                  {item.tagLabel}
+                </span>
                 <div class="announcement-text-group">
                   <span class="announcement-title">{item.title}</span>
                   {#if item.subtitle}
@@ -1203,14 +1229,19 @@
     flex-shrink: 0;
   }
 
-  .tag-pill.urgent {
-    background-color: #fde8e8;
-    color: #c81e1e;
+  .tag-urgent {
+    background-color: #fdecec;
+    color: #c94a4a;
   }
 
-  .tag-pill.routine {
+  .tag-routine {
     background-color: #f3ece4;
-    color: #7c6858;
+    color: #8a7968;
+  }
+
+  .tag-maintenance {
+    background-color: #fef3c7;
+    color: #a16207;
   }
 
   .announcement-title {

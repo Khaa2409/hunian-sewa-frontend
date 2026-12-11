@@ -200,9 +200,23 @@
    * @param {string | null | undefined} rawLabel
    */
   function formatBadgeLabel(rawLabel) {
-    const clean = String(rawLabel || "Rutin").trim();
-    if (!clean) return "Rutin";
-    return clean.charAt(0).toUpperCase() + clean.slice(1);
+    const val = String(rawLabel || "").trim().toLowerCase();
+    if (
+      val.includes("urgent") ||
+      val.includes("mendesak") ||
+      val.includes("darurat") ||
+      val.includes("penting")
+    ) {
+      return "Urgent";
+    }
+    if (
+      val.includes("maintenance") ||
+      val.includes("perbaikan") ||
+      val.includes("perawatan")
+    ) {
+      return "Maintenance";
+    }
+    return "Rutin";
   }
 
   async function fetchDashboardData() {
@@ -371,8 +385,20 @@
    */
   function getPriorityVariant(status) {
     const s = String(status || "").toLowerCase();
-    if (s === "urgent" || s === "mendesak") {
+    if (
+      s.includes("urgent") ||
+      s.includes("mendesak") ||
+      s.includes("darurat") ||
+      s.includes("penting")
+    ) {
       return "badge-urgent";
+    }
+    if (
+      s.includes("maintenance") ||
+      s.includes("perbaikan") ||
+      s.includes("perawatan")
+    ) {
+      return "badge-maintenance";
     }
     return "badge-routine";
   }
@@ -980,6 +1006,14 @@
   .badge-routine {
     background-color: #f3ece4;
     color: #8a7968;
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 2px 9px;
+  }
+
+  .badge-maintenance {
+    background-color: #fef3c7;
+    color: #a16207;
     font-size: 10.5px;
     font-weight: 500;
     padding: 2px 9px;

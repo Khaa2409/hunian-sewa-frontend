@@ -2021,12 +2021,16 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+    max-height: 360px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .chat-row {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    flex-shrink: 0;
   }
 
   .chat-row.left {
