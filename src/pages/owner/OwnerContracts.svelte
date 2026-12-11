@@ -349,7 +349,22 @@
     openDatePicker = target;
   }
 
+  /** @param {string} iso */
+  function isStartDateBeforeToday(iso) {
+    return Boolean(iso) && iso < getTodayLocalDate();
+  }
+
+  let isPrevPickerMonthDisabled = $derived.by(() => {
+    if (openDatePicker !== "start") return false;
+    const todayParts = parseIsoDateParts(getTodayLocalDate());
+    return (
+      pickerYear < todayParts.year ||
+      (pickerYear === todayParts.year && pickerMonth <= todayParts.month)
+    );
+  });
+
   function prevPickerMonth() {
+    if (isPrevPickerMonthDisabled) return;
     if (pickerMonth === 0) {
       pickerMonth = 11;
       pickerYear -= 1;
@@ -371,6 +386,7 @@
   function selectCalendarDay(day) {
     const iso = toIsoDate(pickerYear, pickerMonth, day);
     if (openDatePicker === "start") {
+      if (isStartDateBeforeToday(iso)) return;
       formStartDate = iso;
     } else if (openDatePicker === "extend") {
       extendEndDate = iso;
@@ -629,6 +645,10 @@
   async function handleCreateContractSubmit(e) {
     e.preventDefault();
     if (isSubmitting) return;
+    if (!formStartDate || isStartDateBeforeToday(formStartDate)) {
+      errorMessage = "Tanggal mulai sewa tidak boleh sebelum hari ini.";
+      return;
+    }
     isSubmitting = true;
     errorMessage = "";
 
@@ -1791,6 +1811,7 @@
                   type="button"
                   class="cal-nav-btn"
                   aria-label="Bulan sebelumnya"
+                  disabled={isPrevPickerMonthDisabled}
                   onclick={prevPickerMonth}>&lsaquo;</button
                 >
                 <span class="cal-month-title"
@@ -1820,6 +1841,7 @@
                       class="cal-day-btn {formStartDate === cell.iso
                         ? 'selected'
                         : ''} {getTodayLocalDate() === cell.iso ? 'today' : ''}"
+                      disabled={isStartDateBeforeToday(cell.iso)}
                       onclick={() => selectCalendarDay(cell.day || 1)}
                     >
                       {cell.day}
@@ -2999,6 +3021,15 @@
     background-color: #f6f1eb;
   }
 
+  .cal-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .cal-nav-btn:disabled:hover {
+    background-color: #ffffff;
+  }
+
   .cal-weekdays {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -3051,6 +3082,16 @@
     background-color: #684b36;
     color: #ffffff;
     font-weight: 700;
+  }
+
+  .cal-day-btn:disabled {
+    color: #c8beb4;
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .cal-day-btn:disabled:hover {
+    background-color: transparent;
   }
 
   .cal-footer-bar {

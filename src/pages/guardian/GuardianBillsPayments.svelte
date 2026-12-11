@@ -1743,7 +1743,6 @@
       box-sizing: border-box;
     }
 
-    .summary-cta-group .btn-outline,
     .summary-cta-group .btn-brown,
     .mobile-full-btn {
       width: 100%;
