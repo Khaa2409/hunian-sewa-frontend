@@ -136,6 +136,15 @@
   }
 
   /**
+   * @param {Event & { currentTarget: HTMLInputElement }} e
+   */
+  function handlePhoneInput(e) {
+    const cleaned = e.currentTarget.value.replace(/[^0-9+-]/g, "");
+    e.currentTarget.value = cleaned;
+    return cleaned;
+  }
+
+  /**
    * @param {string} roleKey
    */
   function mapRoleToApi(roleKey) {
@@ -1332,9 +1341,13 @@
             <label class="field-lbl" for="reg-phone">Nomor WA / telepon</label>
             <input
               id="reg-phone"
-              type="text"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel"
+              maxlength="20"
               class="field-inp"
-              bind:value={newPhone}
+              value={newPhone}
+              oninput={(e) => (newPhone = handlePhoneInput(e))}
               placeholder="Mis. 081234567890"
               disabled={isSubmitting}
               required
@@ -1472,9 +1485,13 @@
           <label class="field-lbl" for="edit-phone">Nomor WA / telepon</label>
           <input
             id="edit-phone"
-            type="text"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel"
+            maxlength="20"
             class="field-inp"
-            bind:value={editPhone}
+            value={editPhone}
+            oninput={(e) => (editPhone = handlePhoneInput(e))}
             disabled={isSubmitting}
             required
           />
