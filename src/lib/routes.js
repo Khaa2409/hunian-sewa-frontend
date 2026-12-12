@@ -40,11 +40,11 @@ export const deniedMetaStore = writable({
 
 /**
  * Metadata route publik dan halaman yang hanya butuh autentikasi.
- * @type {Array<{ path: string, component: any, auth?: boolean, preserveDenied?: boolean }>}
+ * @type {Array<{ path: string, component: any, auth?: boolean, preserveDenied?: boolean, guestOnly?: boolean }>}
  */
 export const PUBLIC_ROUTES = [
-  { path: "/", component: Login },
-  { path: "/login", component: Login },
+  { path: "/", component: Login, guestOnly: true },
+  { path: "/login", component: Login, guestOnly: true },
   {
     path: "/access-denied",
     component: AccessDeniedRouteView,

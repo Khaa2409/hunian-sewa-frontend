@@ -1,5 +1,5 @@
 <script>
-  import { login, logout } from "../../services/auth.js";
+  import { login } from "../../services/auth.js";
 
   import {
     loadCurrentUser,
@@ -9,6 +9,7 @@
 
   import { get } from "svelte/store";
   import { go } from "../../lib/navigation.js";
+  import { getHomePathForRole } from "../../lib/routes.js";
 
   import logoLight from "../../assets/hunify-logo-light.svg";
 
@@ -37,27 +38,12 @@
       password = "";
       showPassword = false;
 
-      switch (user?.role) {
-        case "owner":
-          go("/owner", { replace: true });
-          break;
-
-        case "caretaker":
-          go("/caretaker", { replace: true });
-          break;
-
-        case "guardian":
-          go("/guardian", { replace: true });
-          break;
-
-        case "tenant":
-          go("/tenant", { replace: true });
-          break;
-
-        default:
-          errorMessage = "Role pengguna tidak dikenali.";
-          break;
+      if (!user?.role) {
+        errorMessage = "Role pengguna tidak dikenali.";
+        return;
       }
+
+      go(getHomePathForRole(user.role), { replace: true });
     } catch (/** @type {any} */ error) {
       errorMessage = error?.message || "Gagal masuk ke akun.";
 
@@ -69,14 +55,6 @@
     } finally {
       loading = false;
     }
-  }
-
-  function handleLogout() {
-    logout();
-    clearCurrentUser();
-    errorMessage = "";
-    password = "";
-    showPassword = false;
   }
 
   function togglePassword() {
@@ -225,18 +203,6 @@
         </form>
 
         <p class="login-footer">Belum punya akun? Hubungi pengelola kos.</p>
-      {:else}
-        <!-- USER PROFILE -->
-        <div class="logged-in">
-          <h2>Login Berhasil!</h2>
-
-          <p>Nama: {$currentUser.name}</p>
-          <p>Email: {$currentUser.email}</p>
-          <p>Role: {$currentUser.role}</p>
-          <p>ID: {$currentUser.id}</p>
-
-          <button class="login-button" onclick={handleLogout}> Logout </button>
-        </div>
       {/if}
     </div>
   </section>
@@ -490,16 +456,6 @@
     margin: 0;
     color: #c0392b;
     font-size: 14px;
-  }
-
-  /* LOGGED IN */
-
-  .logged-in h2 {
-    color: #261a14;
-  }
-
-  .logged-in p {
-    color: #5c432d;
   }
 
   /* RESPONSIVE */

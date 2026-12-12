@@ -49,6 +49,7 @@
           auth={route.auth}
           routePath={route.path}
           preserveDenied={route.preserveDenied}
+          guestOnly={route.guestOnly}
         />
       {/each}
 
