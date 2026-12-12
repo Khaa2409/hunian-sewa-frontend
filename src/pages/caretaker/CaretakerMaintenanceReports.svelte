@@ -1,11 +1,12 @@
 <script>
+  import { go } from "../../lib/navigation.js";
   import { onMount, onDestroy } from "svelte";
   import { fade, fly, scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import DashboardLayout from "../../layouts/DashboardLayout.svelte";
   import { currentUser } from "../../stores/auth.js";
-  import { apiRequest, API_BASE_URL } from "../../services/api.js";
-  import { getToken } from "../../services/token.js";
+  import { apiRequest, apiDownload } from "../../services/api.js";
+  
 
   const CARETAKER_OPEN_TICKET_KEY = "hunify_open_caretaker_ticket_id";
 
@@ -94,32 +95,10 @@
 
     photoBlobLoading = true;
     try {
-      const token = getToken();
-      /** @type {Record<string, string>} */
-      const headers = {};
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
+      const blobResult = (
+        await apiDownload(`/api/files/${encodeURIComponent(filename)}`)
+      ).blob;
 
-      const res = await fetch(
-        `${API_BASE_URL}/api/files/${encodeURIComponent(filename)}`,
-        { headers },
-      );
-
-      if (!res.ok) {
-        let pesan = `Gagal memuat foto (HTTP ${res.status})`;
-        try {
-          const errJson = await res.json();
-          if (errJson?.pesan || errJson?.message) {
-            pesan = errJson.pesan || errJson.message;
-          }
-        } catch {
-          // Abaikan jika body bukan JSON
-        }
-        throw new Error(pesan);
-      }
-
-      const blobResult = await res.blob();
       if (seq !== activePhotoFetchSeq) {
         if (typeof URL !== "undefined") {
           const tempUrl = URL.createObjectURL(blobResult);
@@ -656,7 +635,7 @@
    */
   function handleNavigate(item) {
     if (!item?.href || typeof window === "undefined") return;
-    window.location.hash = `#${item.href}`;
+    go(item.href);
   }
 
   $effect(() => {

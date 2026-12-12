@@ -4,8 +4,8 @@
   import { cubicOut } from "svelte/easing";
   import DashboardLayout from "../../layouts/DashboardLayout.svelte";
   import { currentUser } from "../../stores/auth.js";
-  import { apiRequest } from "../../services/api.js";
-  import { getToken } from "../../services/token.js";
+  import { apiRequest, apiDownload } from "../../services/api.js";
+  
 
   const OWNER_OPEN_TICKET_KEY = "hunify_open_owner_ticket_id";
 
@@ -147,19 +147,17 @@
 
     photoBlobLoading = true;
     try {
-      const token = getToken();
-      /** @type {Record<string, string>} */
-      const headers = {};
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
+      let blobResult;
+      if (targetPath.startsWith("/")) {
+        blobResult = (await apiDownload(targetPath)).blob;
+      } else {
+        const res = await fetch(targetPath);
+        if (!res.ok) {
+          throw new Error(`Gagal memuat foto (HTTP ${res.status})`);
+        }
+        blobResult = await res.blob();
       }
 
-      const res = await fetch(targetPath, { headers });
-      if (!res.ok) {
-        throw new Error(`Gagal memuat foto (HTTP ${res.status})`);
-      }
-
-      const blobResult = await res.blob();
       if (seq !== activePhotoFetchSeq) {
         if (typeof URL !== "undefined") {
           const tempUrl = URL.createObjectURL(blobResult);
@@ -747,9 +745,8 @@
       pendingId = "";
     }
 
-    if (!pendingId && window.location.hash.includes("ticket_id=")) {
-      const queryPart = window.location.hash.split("?")[1] || "";
-      const params = new URLSearchParams(queryPart);
+    if (!pendingId && window.location.search.includes("ticket_id=")) {
+      const params = new URLSearchParams(window.location.search);
       pendingId = params.get("ticket_id") || "";
     }
 

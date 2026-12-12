@@ -1,4 +1,5 @@
 <script>
+  import { go } from "../../lib/navigation.js";
   import { onMount } from "svelte";
   import { fade, fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
@@ -110,11 +111,9 @@
    * @param {Event | null} event
    * @param {string} hashPath
    */
-  function goToHash(event, hashPath) {
+  function goToHash(event, path) {
     if (event) event.preventDefault();
-    if (typeof window !== "undefined") {
-      window.location.hash = hashPath;
-    }
+    go(path);
   }
 
   /**
@@ -133,7 +132,7 @@
       } catch {
         // Abaikan jika sessionStorage tidak tersedia
       }
-      window.location.hash = "#/caretaker/maintenance";
+      go("/caretaker/maintenance");
     }
   }
 
@@ -259,7 +258,7 @@
    */
   function handleNavigate(item) {
     if (!item?.href || typeof window === "undefined") return;
-    window.location.hash = `#${item.href}`;
+    go(item.href);
   }
 
   $effect(() => {
@@ -317,7 +316,7 @@
             : `${occupancyOccupied} terisi · ${occupancyAvailable} kosong · ${occupancyMaintenance} maintenance`}
         </div>
         <a
-          href="#/caretaker/rooms"
+          href="/caretaker/rooms"
           class="kpi-link"
           onclick={(e) => goToHash(e, "#/caretaker/rooms")}
         >
@@ -334,7 +333,7 @@
           {summaryLoading ? "Memuat data tiket..." : ticketStatusSummaryText}
         </div>
         <a
-          href="#/caretaker/maintenance"
+          href="/caretaker/maintenance"
           class="kpi-link"
           onclick={(e) => goToHash(e, "#/caretaker/maintenance")}
         >
@@ -353,7 +352,7 @@
             : `${activeContractsCount} kontrak berjalan aktif · ${pendingContractsCount} menunggu`}
         </div>
         <a
-          href="#/caretaker/contracts"
+          href="/caretaker/contracts"
           class="kpi-link"
           onclick={(e) => goToHash(e, "#/caretaker/contracts")}
         >

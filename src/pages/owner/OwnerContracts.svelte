@@ -1,7 +1,9 @@
 <script>
+  import { go } from "../../lib/navigation.js";
+  import { formatRupiah, formatDateId } from "../../lib/formatters.js";
   import { fade, fly, scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
-  import { push } from "svelte-spa-router";
+  
   import DashboardLayout from "../../layouts/DashboardLayout.svelte";
   import {
     fetchContracts,
@@ -83,28 +85,6 @@
     return `${year}-${m}-${d}`;
   }
 
-  /** @param {any} amount */
-  function formatRupiah(amount) {
-    if (amount === null || amount === undefined) return "Rp 0";
-    const num =
-      typeof amount === "number"
-        ? amount
-        : Number(String(amount).replace(/[^\d]/g, ""));
-    return `Rp ${(Number.isFinite(num) ? num : 0).toLocaleString("id-ID")}`;
-  }
-
-  /** @param {any} dateStr */
-  function formatDateId(dateStr) {
-    if (!dateStr) return "-";
-    const clean = String(dateStr).slice(0, 10);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
-      const [y, m, d] = clean.split("-").map(Number);
-      if (m >= 1 && m <= 12) {
-        return `${d} ${MONTHS_ID[m - 1]} ${y}`;
-      }
-    }
-    return String(dateStr);
-  }
 
   /** @param {string} dateStr */
   function formatPickerHeaderDate(dateStr) {
@@ -635,7 +615,7 @@
       // Abaikan jika sessionStorage tidak tersedia
     }
 
-    push(
+    go(
       `/owner/maintenance?ticket_id=${encodeURIComponent(String(ticketId))}`,
     );
   }

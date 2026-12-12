@@ -13,7 +13,7 @@ Proyek Hunify terdiri dari dua repositori terpisah:
 
 - **Framework**: [Svelte 5](https://svelte.dev/)
 - **Build Tool**: [Vite 8](https://vite.dev/)
-- **Routing**: `svelte-spa-router` (hash-based SPA routing)
+- **Routing**: `svelte5-router` (History API, pola URL `/role/halaman`)
 - **Pembayaran**: Integrasi Midtrans Snap (dengan fallback ke `payment_url` apabila `VITE_MIDTRANS_CLIENT_KEY` tidak diatur)
 
 ## Fitur Berdasarkan Peran
@@ -76,6 +76,7 @@ cp .env.example .env
 ```
 
 Variabel environment yang tersedia di frontend:
+- `VITE_API_BASE_URL`: Base URL backend, default `http://localhost:3000`. Biarkan default saat development karena Vite mem-proxy `/api`; untuk produksi isi URL backend atau `''` bila backend dan frontend satu origin.
 - `VITE_MIDTRANS_CLIENT_KEY`: Client key Midtrans Snap (opsional; jika kosong, pembayaran dialihkan ke `payment_url`).
 - `VITE_MIDTRANS_IS_PRODUCTION`: `false` untuk sandbox, `true` untuk production.
 
@@ -106,15 +107,25 @@ Aplikasi frontend dapat diakses di `http://localhost:5173`. Secara default Vite 
   npm run preview
   ```
 
+### SPA fallback untuk produksi
+
+Router memakai History API, sehingga URL seperti `/owner/dashboard` harus tetap membuka `index.html` saat diakses langsung atau di-refresh. Vite development dan preview sudah menangani ini otomatis. Di produksi, konfigurasikan server statis/CDN agar semua path yang bukan berkas statis diarahkan ke `index.html` (HTTP 200), tanpa mengunci provider tertentu. Contoh aturan:
+
+- Nginx: `try_files $uri $uri/ /index.html;`
+- Apache: `FallbackResource /index.html`
+- Platform statis: aktifkan opsi SPA/history fallback atau rewrite `/*` ke `/index.html`.
+
+Pastikan aset di `/assets/*` dan request `/api/*` tidak ikut di-rewrite.
+
 ## Struktur Direktori (`src/`)
 
 ```text
 src/
 ├── assets/       # Aset gambar & logo Hunify
-├── components/   # Komponen UI bersama (Navbar, Sidebar, LogoutButton, AccessDenied)
+├── components/   # Komponen UI bersama (RouteView, LogoutButton, AccessDenied)
 ├── layouts/      # Layout utama dashboard (DashboardLayout.svelte)
 ├── lib/          # Utilitas routing, navigasi, Midtrans Snap, API kontrak, tipe kamar
-├── pages/        # Halaman berdasarkan role (auth, owner, caretaker, tenant, guardian, public)
+├── pages/        # Halaman berdasarkan role (auth, owner, caretaker, tenant, guardian, public, shared)
 ├── services/     # Klien HTTP API (api.js), autentikasi (auth.js), manajemen token (token.js)
 ├── stores/       # Svelte store untuk state autentikasi pengguna (auth.js)
 ├── App.svelte    # Root komponen & konfigurasi router

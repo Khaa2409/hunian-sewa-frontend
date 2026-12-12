@@ -1,7 +1,10 @@
 <script>
   import { onMount } from "svelte";
-  import Router from "svelte-spa-router";
-  import routes from "./lib/routes.js";
+  import { Router, Route, links } from "svelte5-router";
+  import RouteView from "./components/RouteView.svelte";
+  import NotFoundView from "./components/NotFoundView.svelte";
+  import { ROUTES } from "./lib/routes.js";
+  import { adoptLegacyHashUrl } from "./lib/navigation.js";
 
   import { hasToken } from "./services/token.js";
   import { logout } from "./services/auth.js";
@@ -25,6 +28,7 @@
   }
 
   onMount(() => {
+    adoptLegacyHashUrl();
     initSession();
   });
 </script>
@@ -34,7 +38,26 @@
     <p>Memeriksa sesi pengguna...</p>
   </main>
 {:else}
-  <main>
-    <Router {routes} />
+  <main use:links>
+    <Router>
+      {#each ROUTES as route (route.path)}
+        <Route
+          path={route.path}
+          component={RouteView}
+          page={route.component}
+          role={route.role}
+          auth={route.auth}
+          routePath={route.path}
+          preserveDenied={route.preserveDenied}
+        />
+      {/each}
+
+      <Route
+        component={RouteView}
+        page={NotFoundView}
+        auth={true}
+        preserveDenied={false}
+      />
+    </Router>
   </main>
 {/if}

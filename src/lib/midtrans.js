@@ -46,16 +46,28 @@ export function loadSnap() {
  */
 export function consumeSnapReturnStatus() {
   if (typeof window === "undefined") return "";
+  const search = window.location.search || "";
   const hash = window.location.hash || "";
   const [, hashQuery = ""] = hash.split("?");
   const params = new URLSearchParams(
-    `${window.location.search.replace(/^\?/, "")}&${hashQuery}`,
+    `${search.replace(/^\?/, "")}&${hashQuery}`,
   );
   const status = params.get("transaction_status") || "";
   if (!status) return "";
 
+  params.delete("transaction_status");
+  params.delete("status_code");
+  params.delete("order_id");
+  params.delete("transaction_id");
+  params.delete("payment_type");
+  params.delete("gross_amount");
+  params.delete("signature_key");
+  params.delete("fraud_status");
+  params.delete("transaction_time");
+
+  const cleanSearch = params.toString();
   const cleanHash = hash.split("?")[0];
-  const cleanUrl = `${window.location.pathname}${cleanHash}`;
+  const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ""}${cleanHash}`;
   window.history.replaceState(window.history.state, "", cleanUrl);
   return status;
 }

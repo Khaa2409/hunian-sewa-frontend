@@ -1,4 +1,5 @@
 <script>
+  import { go } from "../../lib/navigation.js";
   import { onMount } from "svelte";
   import { fade, fly, scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
@@ -838,7 +839,7 @@
    */
   function handleNavigate(item) {
     if (!item?.href || typeof window === "undefined") return;
-    window.location.hash = `#${item.href}`;
+    go(item.href);
   }
 
   onMount(() => {

@@ -1,12 +1,12 @@
 <script>
   import { logout } from '../services/auth.js';
   import { clearCurrentUser } from '../stores/auth.js';
-  import { replace } from 'svelte-spa-router';
+  import { go } from "../lib/navigation.js";
 
   function handleLogout() {
     logout();
     clearCurrentUser();
-    replace('/login');
+    go("/login", { replace: true });
   }
 </script>
 
