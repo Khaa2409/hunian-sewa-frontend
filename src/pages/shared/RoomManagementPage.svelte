@@ -683,6 +683,7 @@
               <tr>
                 <th>Nomor Kamar</th>
                 <th>Tipe</th>
+                <th>Fasilitas</th>
                 <th>Tarif / Bulan</th>
                 <th>Status</th>
                 <th>Penghuni</th>
@@ -694,6 +695,7 @@
                 <tr>
                   <td class="cell-number">{room.number}</td>
                   <td class="cell-type">{room.type}</td>
+                  <td class="cell-facilities">{room.facilities}</td>
                   <td
                     class="cell-price {room.priceLabel.includes('Belum diisi')
                       ? 'is-empty'
@@ -1475,6 +1477,11 @@
   .cell-type {
     color: #261a14;
     white-space: nowrap;
+  }
+
+  .cell-facilities {
+    color: #261a14;
+    max-width: 220px;
   }
 
   .cell-price {
