@@ -682,7 +682,6 @@
                 <th>Periode Bulan</th>
                 <th>Tgl Pembayaran</th>
                 <th>Status</th>
-                <th class="col-action">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -697,15 +696,6 @@
                     <span class="status-badge {item.statusType}"
                       >{item.status}</span
                     >
-                  </td>
-                  <td class="col-action">
-                    <button
-                      type="button"
-                      class="outline-action-btn"
-                      onclick={(e) => goToHash(e, "#/owner/finance")}
-                    >
-                      Lihat
-                    </button>
                   </td>
                 </tr>
               {/each}
