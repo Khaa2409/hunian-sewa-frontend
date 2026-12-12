@@ -1,50 +1,41 @@
-export const ROLE_NAV_ITEMS = {
-  owner: [
-    { key: 'home', label: 'Beranda', path: '/owner' },
-    { key: 'announcements', label: 'Pengumuman' },
-    { key: 'damage-reports', label: 'Laporan Kerusakan' },
-    { key: 'rooms-tenants', label: 'Kamar & Penghuni' },
-    { key: 'users', label: 'Pengguna' },
-    { key: 'contracts', label: 'Kontrak Sewa' },
-    { key: 'financial-reports', label: 'Laporan Keuangan' }
-  ],
-  caretaker: [
-    { key: 'home', label: 'Beranda', path: '/caretaker' },
-    { key: 'announcements', label: 'Pengumuman' },
-    { key: 'damage-reports', label: 'Laporan Kerusakan' },
-    { key: 'rooms-tenants', label: 'Kamar & Penghuni' },
-    { key: 'tenants', label: 'Penghuni' },
-    { key: 'contracts', label: 'Kontrak Sewa' }
-  ],
-  tenant: [
-    { key: 'home', label: 'Beranda', path: '/tenant' },
-    { key: 'announcements', label: 'Pengumuman' },
-    { key: 'damage-reports', label: 'Laporan Kerusakan' },
-    { key: 'bills-payments', label: 'Tagihan & Pembayaran' }
-  ],
-  guardian: [
-    { key: 'home', label: 'Beranda', path: '/guardian' },
-    { key: 'announcements', label: 'Pengumuman' },
-    { key: 'bills-payments', label: 'Tagihan & Pembayaran' }
-  ]
-};
+import { navigate } from "svelte5-router";
 
 /**
- * Mengambil daftar item navigasi berdasarkan role pengguna.
- * @param {string | null | undefined} role
- * @returns {Array<{ key: string, label: string, path?: string }>}
+ * Satu pintu navigasi History API untuk seluruh aplikasi.
+ * Hash lama (#/path) tetap diterima agar tautan lama tidak memuat ulang halaman.
+ *
+ * @param {string} path
+ * @param {{ replace?: boolean, state?: Record<string, unknown>, preserveScroll?: boolean }} [options]
+ * @returns {boolean}
  */
-export function getNavItemsByRole(role) {
-  if (!role || typeof role !== 'string') {
-    return [];
-  }
+export function go(path, options = {}) {
+  if (typeof path !== "string" || !path) return false;
 
-  if (Object.prototype.hasOwnProperty.call(ROLE_NAV_ITEMS, role)) {
-    if (role === 'owner') return ROLE_NAV_ITEMS.owner;
-    if (role === 'caretaker') return ROLE_NAV_ITEMS.caretaker;
-    if (role === 'tenant') return ROLE_NAV_ITEMS.tenant;
-    if (role === 'guardian') return ROLE_NAV_ITEMS.guardian;
-  }
+  const target = path.startsWith("#") ? path.slice(1) : path;
+  if (!target.startsWith("/")) return false;
 
-  return [];
+  navigate(target, options);
+  return true;
+}
+
+/**
+ * Pindahkan URL hash lama (#/path?query) ke pathname sebelum router aktif.
+ * Dipakai untuk balikan Midtrans dan tautan lama yang masih memakai hash.
+ * @returns {boolean}
+ */
+export function adoptLegacyHashUrl() {
+  if (typeof window === "undefined") return false;
+
+  const hash = window.location.hash || "";
+  if (!hash.startsWith("#/")) return false;
+
+  const [legacyPath, legacyQuery = ""] = hash.slice(1).split("?");
+  const params = new URLSearchParams(window.location.search);
+  new URLSearchParams(legacyQuery).forEach((value, key) => {
+    params.set(key, value);
+  });
+
+  const query = params.toString();
+  navigate(`${legacyPath}${query ? `?${query}` : ""}`, { replace: true });
+  return true;
 }

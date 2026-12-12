@@ -1,11 +1,12 @@
 <script>
+  import { go } from "../../lib/navigation.js";
   import { onMount } from "svelte";
   import { fade, fly, scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import DashboardLayout from "../../layouts/DashboardLayout.svelte";
   import { currentUser } from "../../stores/auth.js";
-  import { apiRequest, API_BASE_URL } from "../../services/api.js";
-  import { getToken } from "../../services/token.js";
+  import { apiRequest, apiDownload } from "../../services/api.js";
+  
 
   /**
    * @typedef {Object} PeriodOption
@@ -390,7 +391,7 @@
 
   function handleContactSupport() {
     if (typeof window !== "undefined") {
-      window.location.hash = "#/owner/users";
+      go("/owner/users");
     }
   }
 
@@ -400,42 +401,14 @@
     downloadingReport = true;
     downloadError = "";
     try {
-      const periodQuery = encodeURIComponent(selectedPeriod);
-      const token = getToken();
-      /** @type {Record<string, string>} */
-      const headers = {};
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-
-      const res = await fetch(
-        `${API_BASE_URL}/api/reports/financial/export?periode=${periodQuery}`,
-        { headers },
+      const { blob, filename } = await apiDownload(
+        `/api/reports/financial/export?periode=${encodeURIComponent(selectedPeriod)}`,
       );
-      if (!res.ok) {
-        let errText = `Gagal mengunduh laporan CSV (HTTP ${res.status})`;
-        try {
-          const errJson = await res.json();
-          errText = errJson?.pesan || errJson?.message || errText;
-        } catch {
-          // Biarkan pesan default jika respons bukan JSON
-        }
-        throw new Error(errText);
-      }
-
-      const blob = await res.blob();
-      const disposition = res.headers.get("content-disposition") || "";
-      const filenameMatch = disposition.match(
-        /filename\*?=(?:UTF-8'')?["']?([^;"'\n]+)["']?/i,
-      );
-      const filename = filenameMatch?.[1]
-        ? decodeURIComponent(filenameMatch[1].trim())
-        : `laporan-keuangan-${selectedPeriod}.csv`;
 
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = filename;
+      link.download = filename || `laporan-keuangan-${selectedPeriod}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -452,7 +425,7 @@
    */
   function handleNavigate(item) {
     if (!item?.href || typeof window === "undefined") return;
-    window.location.hash = `#${item.href}`;
+    go(item.href);
   }
 
   onMount(() => {

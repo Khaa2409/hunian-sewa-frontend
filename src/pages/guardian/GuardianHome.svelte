@@ -1,4 +1,5 @@
 <script>
+  import { go } from "../../lib/navigation.js";
   import { onMount } from "svelte";
   import { fade, fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
@@ -595,10 +596,8 @@
   /**
    * @param {string} hashPath
    */
-  function goToPath(hashPath) {
-    if (typeof window !== "undefined") {
-      window.location.hash = hashPath;
-    }
+  function goToPath(path) {
+    go(path);
   }
 
   /**
@@ -606,7 +605,7 @@
    */
   function handleNavigate(item) {
     if (!item?.href || typeof window === "undefined") return;
-    window.location.hash = `#${item.href}`;
+    go(item.href);
   }
 
   async function handleWardChange() {
@@ -827,7 +826,7 @@
       <div class="section-head">
         <h2 class="card-section-title">Pengumuman Terkini</h2>
         <a
-          href="#/guardian/announcements"
+          href="/guardian/announcements"
           class="see-all-link"
           onclick={(e) => {
             e.preventDefault();
@@ -883,7 +882,7 @@
       <div class="section-head">
         <h2 class="card-section-title">Riwayat Pembayaran</h2>
         <a
-          href="#/guardian/bills-payments"
+          href="/guardian/bills-payments"
           class="see-all-link"
           onclick={(e) => {
             e.preventDefault();

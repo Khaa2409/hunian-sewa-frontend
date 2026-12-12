@@ -1,6 +1,6 @@
 <script>
   import { onMount } from "svelte";
-  import { push } from "svelte-spa-router";
+  import { go } from "../lib/navigation.js";
   import DashboardLayout from "../layouts/DashboardLayout.svelte";
   import { currentUser } from "../stores/auth.js";
 
@@ -74,16 +74,7 @@
 
   function goToRoute(/** @type {string} */ rawPath) {
     const target = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
-    if (typeof window !== "undefined") {
-      const nextHash = `#${target}`;
-      if (window.location.hash === nextHash) {
-        window.dispatchEvent(new HashChangeEvent("hashchange"));
-      } else {
-        window.location.hash = nextHash;
-      }
-      return;
-    }
-    push(target);
+    go(target);
   }
 
   function handleBackHome() {

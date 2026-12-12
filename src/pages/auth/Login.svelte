@@ -8,7 +8,7 @@
   } from "../../stores/auth.js";
 
   import { get } from "svelte/store";
-  import { replace } from "svelte-spa-router";
+  import { go } from "../../lib/navigation.js";
 
   import logoLight from "../../assets/hunify-logo-light.svg";
 
@@ -39,19 +39,19 @@
 
       switch (user?.role) {
         case "owner":
-          replace("/owner");
+          go("/owner", { replace: true });
           break;
 
         case "caretaker":
-          replace("/caretaker");
+          go("/caretaker", { replace: true });
           break;
 
         case "guardian":
-          replace("/guardian");
+          go("/guardian", { replace: true });
           break;
 
         case "tenant":
-          replace("/tenant");
+          go("/tenant", { replace: true });
           break;
 
         default:

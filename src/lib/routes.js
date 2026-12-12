@@ -1,11 +1,8 @@
-import { writable, get } from "svelte/store";
-import { wrap } from "svelte-spa-router/wrap";
-import { replace } from "svelte-spa-router";
+import { writable } from "svelte/store";
 
 // 1. LOGIN & HALAMAN UMUM
 import Login from "../pages/auth/Login.svelte";
 import ProfilePage from "../pages/public/ProfilePage.svelte";
-import AccessDenied from "../components/AccessDenied.svelte";
 import AccessDeniedRouteView from "../components/AccessDeniedRouteView.svelte";
 
 // 2. PAGE PEMILIK (OWNER)
@@ -36,252 +33,207 @@ import GuardianHome from "../pages/guardian/GuardianHome.svelte";
 import GuardianAnnouncements from "../pages/guardian/GuardianAnnouncements.svelte";
 import GuardianBillsPayments from "../pages/guardian/GuardianBillsPayments.svelte";
 
-import { isAuthenticated, hasRole } from "../stores/auth.js";
-
 export const deniedMetaStore = writable({
   deniedRole: "",
   targetPath: "",
 });
 
-// Guard terakhir yang baru menolak akses; dipakai halaman /access-denied
-// untuk membedakan penolakan asli dari URL yang dibuka langsung.
-let denialPending = false;
+/**
+ * Metadata route publik dan halaman yang hanya butuh autentikasi.
+ * @type {Array<{ path: string, component: any, auth?: boolean, preserveDenied?: boolean }>}
+ */
+export const PUBLIC_ROUTES = [
+  { path: "/", component: Login },
+  { path: "/login", component: Login },
+  {
+    path: "/access-denied",
+    component: AccessDeniedRouteView,
+    auth: true,
+    preserveDenied: true,
+  },
+  { path: "/profile", component: ProfilePage, auth: true },
+];
 
 /**
- * Guard untuk rute yang mewajibkan role tertentu.
- * @param {"tenant" | "guardian" | "caretaker" | "owner"} allowedRole
- * @param {string} targetPath
+ * Satu sumber kebenaran untuk path, role, label, dan navKey.
+ * Urutan tidak menentukan prioritas; router memilih kecocokan terbaik.
+ * @type {Array<{ path: string, component: any, role: string, label: string, navKey: string }>}
  */
-function createRoleGuard(allowedRole, targetPath) {
-  return () => {
-    if (!get(isAuthenticated)) {
-      replace("/login");
-      return false;
-    }
-
-    if (!hasRole(allowedRole)) {
-      deniedMetaStore.set({
-        deniedRole: allowedRole,
-        targetPath,
-      });
-      denialPending = true;
-      replace("/access-denied");
-      return false;
-    }
-
-    return true;
-  };
-}
-
-function authGuard() {
-  if (!get(isAuthenticated)) {
-    replace("/login");
-    return false;
-  }
-
-  return true;
-}
-
-function resetDeniedMetaGuard() {
-  if (!denialPending) {
-    deniedMetaStore.set({ deniedRole: "", targetPath: "" });
-  }
-  denialPending = false;
-  return true;
-}
-
-const accessDeniedRoute = wrap({
-  component: AccessDeniedRouteView,
-  conditions: [resetDeniedMetaGuard, authGuard],
-});
-
-const notFoundRoute = wrap({
-  component: AccessDenied,
-  // Tamu tidak boleh melihat kerangka dashboard; arahkan ke login.
-  conditions: [authGuard],
-  props: {
-    variant: "not-found",
-    pageTitle: "Halaman Tidak Ditemukan",
-    title: "Halaman tidak ditemukan",
-    mobileTitle: "Halaman tidak ditemukan",
-    subtitle:
-      "Tautan yang Anda akses mungkin sudah kedaluwarsa atau tidak valid",
-    description:
-      "Tautan yang Anda akses mungkin sudah kedaluwarsa atau alamat URL tidak valid (404).",
-    mobileDescription:
-      "Tautan yang Anda akses mungkin sudah kedaluwarsa atau alamat URL tidak valid (404).",
+export const APP_ROUTES = [
+  {
+    path: "/owner",
+    component: OwnerHome,
+    role: "owner",
+    label: "Beranda",
+    navKey: "dashboard",
   },
-});
+  {
+    path: "/owner/announcements",
+    component: OwnerAnnouncements,
+    role: "owner",
+    label: "Pengumuman",
+    navKey: "announcements",
+  },
+  {
+    path: "/owner/maintenance",
+    component: OwnerMaintenanceReports,
+    role: "owner",
+    label: "Laporan Kerusakan",
+    navKey: "maintenance",
+  },
+  {
+    path: "/owner/rooms",
+    component: OwnerRooms,
+    role: "owner",
+    label: "Kamar & Penghuni",
+    navKey: "rooms",
+  },
+  {
+    path: "/owner/users",
+    component: OwnerUsers,
+    role: "owner",
+    label: "Pengguna",
+    navKey: "users",
+  },
+  {
+    path: "/owner/contracts",
+    component: OwnerContracts,
+    role: "owner",
+    label: "Kontrak Sewa",
+    navKey: "contracts",
+  },
+  {
+    path: "/owner/finance",
+    component: OwnerFinanceReport,
+    role: "owner",
+    label: "Laporan Keuangan",
+    navKey: "finance",
+  },
+  {
+    path: "/caretaker",
+    component: CaretakerHome,
+    role: "caretaker",
+    label: "Beranda",
+    navKey: "dashboard",
+  },
+  {
+    path: "/caretaker/announcements",
+    component: CaretakerAnnouncements,
+    role: "caretaker",
+    label: "Pengumuman",
+    navKey: "announcements",
+  },
+  {
+    path: "/caretaker/maintenance",
+    component: CaretakerMaintenanceReports,
+    role: "caretaker",
+    label: "Laporan Kerusakan",
+    navKey: "maintenance",
+  },
+  {
+    path: "/caretaker/rooms",
+    component: CaretakerRooms,
+    role: "caretaker",
+    label: "Kamar & Penghuni",
+    navKey: "rooms",
+  },
+  {
+    path: "/caretaker/users",
+    component: CaretakerUsers,
+    role: "caretaker",
+    label: "Pengguna",
+    navKey: "users",
+  },
+  {
+    path: "/caretaker/contracts",
+    component: CaretakerContracts,
+    role: "caretaker",
+    label: "Kontrak Sewa",
+    navKey: "contracts",
+  },
+  {
+    path: "/tenant",
+    component: TenantHome,
+    role: "tenant",
+    label: "Beranda",
+    navKey: "dashboard",
+  },
+  {
+    path: "/tenant/announcements",
+    component: TenantAnnouncements,
+    role: "tenant",
+    label: "Pengumuman",
+    navKey: "announcements",
+  },
+  {
+    path: "/tenant/damage-reports",
+    component: TenantDamageReports,
+    role: "tenant",
+    label: "Laporan Kerusakan",
+    navKey: "damage-reports",
+  },
+  {
+    path: "/tenant/bills-payments",
+    component: TenantBillsPayments,
+    role: "tenant",
+    label: "Tagihan & Pembayaran",
+    navKey: "bills",
+  },
+  {
+    path: "/guardian",
+    component: GuardianHome,
+    role: "guardian",
+    label: "Beranda",
+    navKey: "dashboard",
+  },
+  {
+    path: "/guardian/announcements",
+    component: GuardianAnnouncements,
+    role: "guardian",
+    label: "Pengumuman",
+    navKey: "announcements",
+  },
+  {
+    path: "/guardian/bills-payments",
+    component: GuardianBillsPayments,
+    role: "guardian",
+    label: "Tagihan & Pembayaran",
+    navKey: "bills",
+  },
+];
 
-// --- Guard Rute Pemilik ---
-const ownerRoute = wrap({
-  component: OwnerHome,
-  conditions: [createRoleGuard("owner", "/owner")],
-  userData: { role: "owner" },
-});
+export const ROUTES = [...PUBLIC_ROUTES, ...APP_ROUTES];
 
-const ownerAnnouncementsRoute = wrap({
-  component: OwnerAnnouncements,
-  conditions: [createRoleGuard("owner", "/owner/announcements")],
-  userData: { role: "owner" },
-});
+/**
+ * Item sidebar diturunkan dari metadata route, bukan daftar terpisah.
+ * @param {string | null | undefined} role
+ * @returns {Array<{ key: string, label: string, href: string }>}
+ */
+export function getNavItemsByRole(role) {
+  if (!role || typeof role !== "string") return [];
 
-const ownerMaintenanceRoute = wrap({
-  component: OwnerMaintenanceReports,
-  conditions: [createRoleGuard("owner", "/owner/maintenance")],
-  userData: { role: "owner" },
-});
+  return APP_ROUTES.filter((route) => route.role === role).map((route) => ({
+    key: route.navKey,
+    label: route.label,
+    href: route.path,
+  }));
+}
 
-const ownerRoomsRoute = wrap({
-  component: OwnerRooms,
-  conditions: [createRoleGuard("owner", "/owner/rooms")],
-  userData: { role: "owner" },
-});
+/**
+ * @param {string | null | undefined} role
+ * @returns {string}
+ */
+export function getHomePathForRole(role) {
+  if (role === "owner") return "/owner";
+  if (role === "caretaker") return "/caretaker";
+  if (role === "guardian") return "/guardian";
+  if (role === "tenant") return "/tenant";
+  return "/login";
+}
 
-const ownerUsersRoute = wrap({
-  component: OwnerUsers,
-  conditions: [createRoleGuard("owner", "/owner/users")],
-  userData: { role: "owner" },
-});
-
-const ownerContractsRoute = wrap({
-  component: OwnerContracts,
-  conditions: [createRoleGuard("owner", "/owner/contracts")],
-  userData: { role: "owner" },
-});
-
-const ownerFinanceRoute = wrap({
-  component: OwnerFinanceReport,
-  conditions: [createRoleGuard("owner", "/owner/finance")],
-  userData: { role: "owner" },
-});
-
-// --- Guard Rute Pengelola ---
-const caretakerRoute = wrap({
-  component: CaretakerHome,
-  conditions: [createRoleGuard("caretaker", "/caretaker")],
-  userData: { role: "caretaker" },
-});
-
-const caretakerAnnouncementsRoute = wrap({
-  component: CaretakerAnnouncements,
-  conditions: [createRoleGuard("caretaker", "/caretaker/announcements")],
-  userData: { role: "caretaker" },
-});
-
-const caretakerMaintenanceRoute = wrap({
-  component: CaretakerMaintenanceReports,
-  conditions: [createRoleGuard("caretaker", "/caretaker/maintenance")],
-  userData: { role: "caretaker" },
-});
-
-const caretakerRoomsRoute = wrap({
-  component: CaretakerRooms,
-  conditions: [createRoleGuard("caretaker", "/caretaker/rooms")],
-  userData: { role: "caretaker" },
-});
-
-const caretakerUsersRoute = wrap({
-  component: CaretakerUsers,
-  conditions: [createRoleGuard("caretaker", "/caretaker/users")],
-  userData: { role: "caretaker" },
-});
-
-const caretakerContractsRoute = wrap({
-  component: CaretakerContracts,
-  conditions: [createRoleGuard("caretaker", "/caretaker/contracts")],
-  userData: { role: "caretaker" },
-});
-
-// --- Guard Rute Penyewa ---
-const tenantRoute = wrap({
-  component: TenantHome,
-  conditions: [createRoleGuard("tenant", "/tenant")],
-  userData: { role: "tenant" },
-});
-
-const tenantAnnouncementsRoute = wrap({
-  component: TenantAnnouncements,
-  conditions: [createRoleGuard("tenant", "/tenant/announcements")],
-  userData: { role: "tenant" },
-});
-
-const tenantDamageReportsRoute = wrap({
-  component: TenantDamageReports,
-  conditions: [createRoleGuard("tenant", "/tenant/damage-reports")],
-  userData: { role: "tenant" },
-});
-
-const tenantBillsPaymentsRoute = wrap({
-  component: TenantBillsPayments,
-  conditions: [createRoleGuard("tenant", "/tenant/bills-payments")],
-  userData: { role: "tenant" },
-});
-
-// --- Guard Rute Wali ---
-const guardianRoute = wrap({
-  component: GuardianHome,
-  conditions: [createRoleGuard("guardian", "/guardian")],
-  userData: { role: "guardian" },
-});
-
-const guardianAnnouncementsRoute = wrap({
-  component: GuardianAnnouncements,
-  conditions: [createRoleGuard("guardian", "/guardian/announcements")],
-  userData: { role: "guardian" },
-});
-
-const guardianBillsPaymentsRoute = wrap({
-  component: GuardianBillsPayments,
-  conditions: [createRoleGuard("guardian", "/guardian/bills-payments")],
-  userData: { role: "guardian" },
-});
-
-// --- Guard Rute Profil ---
-const profileRoute = wrap({
-  component: ProfilePage,
-  conditions: [authGuard],
-});
-
-const routes = {
-  // Login & Akses
-  "/": Login,
-  "/login": Login,
-  "/access-denied": accessDeniedRoute,
-
-  // Page Pemilik
-  "/owner": ownerRoute,
-  "/owner/announcements": ownerAnnouncementsRoute,
-  "/owner/maintenance": ownerMaintenanceRoute,
-  "/owner/rooms": ownerRoomsRoute,
-  "/owner/users": ownerUsersRoute,
-  "/owner/contracts": ownerContractsRoute,
-  "/owner/finance": ownerFinanceRoute,
-
-  // Page Pengelola
-  "/caretaker": caretakerRoute,
-  "/caretaker/announcements": caretakerAnnouncementsRoute,
-  "/caretaker/maintenance": caretakerMaintenanceRoute,
-  "/caretaker/rooms": caretakerRoomsRoute,
-  "/caretaker/users": caretakerUsersRoute,
-  "/caretaker/contracts": caretakerContractsRoute,
-
-  // Page Penyewa
-  "/tenant": tenantRoute,
-  "/tenant/announcements": tenantAnnouncementsRoute,
-  "/tenant/damage-reports": tenantDamageReportsRoute,
-  "/tenant/bills-payments": tenantBillsPaymentsRoute,
-
-  // Page Wali
-  "/guardian": guardianRoute,
-  "/guardian/announcements": guardianAnnouncementsRoute,
-  "/guardian/bills-payments": guardianBillsPaymentsRoute,
-
-  // Profil
-  "/profile": profileRoute,
-
-  // Fallback 404
-  "*": notFoundRoute,
-};
-
-export default routes;
+/**
+ * @param {string} path
+ */
+export function getRouteMeta(path) {
+  return [...ROUTES, ...PUBLIC_ROUTES].find((route) => route.path === path) || null;
+}

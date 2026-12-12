@@ -549,7 +549,7 @@
 
 <DashboardLayout
   role="tenant"
-  activeKey="billing"
+  activeKey="bills"
   ownerName={profile?.name || profile?.full_name || ""}
 >
   {#if feedbackMessage}

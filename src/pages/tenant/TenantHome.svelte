@@ -1,4 +1,5 @@
 <script>
+  import { go } from "../../lib/navigation.js";
   // @ts-check
   import { onMount } from "svelte";
   import { get } from "svelte/store";
@@ -64,10 +65,9 @@
   /**
    * @param {string} hashPath
    */
-  function navigateHash(hashPath) {
-    if (typeof window === "undefined") return;
-    const normalized = hashPath.startsWith("/") ? hashPath : `/${hashPath}`;
-    window.location.hash = `#${normalized}`;
+  function navigateHash(path) {
+    const normalized = path.startsWith("/") ? path : `/${path}`;
+    go(normalized);
   }
 
   /**
@@ -569,7 +569,7 @@
       <div in:fly={{ y: 12, duration: 280 }} class="tenant-card">
         <div class="section-head">
           <h2 class="section-title">Pengumuman Terkini</h2>
-          <a href="#/tenant/announcements" class="link-see-all">Lihat semua →</a
+          <a href="/tenant/announcements" class="link-see-all">Lihat semua →</a
           >
         </div>
 
@@ -614,7 +614,7 @@
       <div in:fly={{ y: 14, duration: 310 }} class="tenant-card">
         <div class="section-head">
           <h2 class="section-title">Tiket Laporan Aktif</h2>
-          <a href="#/tenant/damage-reports" class="link-see-all"
+          <a href="/tenant/damage-reports" class="link-see-all"
             >Lihat semua →</a
           >
         </div>

@@ -1,4 +1,5 @@
 <script>
+  import { go } from "../../lib/navigation.js";
   import { onMount } from "svelte";
   import { fade, fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
@@ -190,11 +191,9 @@
    * @param {MouseEvent | null} event
    * @param {string} hashPath
    */
-  function goToHash(event, hashPath) {
+  function goToHash(event, path) {
     if (event) event.preventDefault();
-    if (typeof window !== "undefined") {
-      window.location.hash = hashPath;
-    }
+    go(path);
   }
 
   /**
@@ -210,7 +209,7 @@
       } catch {
         // Abaikan jika sessionStorage tidak tersedia
       }
-      window.location.hash = "#/owner/maintenance";
+      go("/owner/maintenance");
     }
   }
 
@@ -460,7 +459,7 @@
    */
   function handleNavigate(item) {
     if (!item?.href || typeof window === "undefined") return;
-    window.location.hash = `#${item.href}`;
+    go(item.href);
   }
 
   onMount(() => {
@@ -526,7 +525,7 @@
             : `${occupancyOccupied} terisi · ${occupancyAvailable} kosong · ${occupancyMaintenance} maintenance`}
         </div>
         <a
-          href="#/owner/rooms"
+          href="/owner/rooms"
           class="kpi-link"
           onclick={(e) => goToHash(e, "#/owner/rooms")}
         >
@@ -543,7 +542,7 @@
           {summaryLoading ? "Memuat data tiket..." : ticketStatusSummaryText}
         </div>
         <a
-          href="#/owner/maintenance"
+          href="/owner/maintenance"
           class="kpi-link"
           onclick={(e) => goToHash(e, "#/owner/maintenance")}
         >
@@ -568,7 +567,7 @@
           ></div>
         </div>
         <a
-          href="#/owner/finance"
+          href="/owner/finance"
           class="kpi-link"
           onclick={(e) => goToHash(e, "#/owner/finance")}
         >
@@ -596,7 +595,7 @@
             : `${occupancyOccupied} terisi · ${occupancyAvailable} kosong · ${occupancyMaintenance} maintenance`}
         </div>
         <a
-          href="#/owner/rooms"
+          href="/owner/rooms"
           class="mobile-kpi-link"
           onclick={(e) => goToHash(e, "#/owner/rooms")}
         >
@@ -613,7 +612,7 @@
           {summaryLoading ? "Memuat..." : ticketStatusSummaryText}
         </div>
         <a
-          href="#/owner/maintenance"
+          href="/owner/maintenance"
           class="mobile-kpi-link"
           onclick={(e) => goToHash(e, "#/owner/maintenance")}
         >
@@ -638,7 +637,7 @@
           ></div>
         </div>
         <a
-          href="#/owner/finance"
+          href="/owner/finance"
           class="mobile-kpi-link"
           onclick={(e) => goToHash(e, "#/owner/finance")}
         >
@@ -657,7 +656,7 @@
         <h2 class="panel-title">Rekap Pembayaran Terbaru</h2>
         <div class="panel-header-right">
           <a
-            href="#/owner/finance"
+            href="/owner/finance"
             class="panel-link"
             onclick={(e) => goToHash(e, "#/owner/finance")}
           >
@@ -683,7 +682,6 @@
                 <th>Periode Bulan</th>
                 <th>Tgl Pembayaran</th>
                 <th>Status</th>
-                <th class="col-action">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -698,15 +696,6 @@
                     <span class="status-badge {item.statusType}"
                       >{item.status}</span
                     >
-                  </td>
-                  <td class="col-action">
-                    <button
-                      type="button"
-                      class="outline-action-btn"
-                      onclick={(e) => goToHash(e, "#/owner/finance")}
-                    >
-                      Lihat
-                    </button>
                   </td>
                 </tr>
               {/each}
@@ -725,7 +714,7 @@
       <div class="mobile-panel-header">
         <h2 class="mobile-panel-title">Rekap Pembayaran Terbaru</h2>
         <a
-          href="#/owner/finance"
+          href="/owner/finance"
           class="panel-link"
           onclick={(e) => goToHash(e, "#/owner/finance")}
         >

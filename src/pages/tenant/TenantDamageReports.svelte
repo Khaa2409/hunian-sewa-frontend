@@ -5,8 +5,8 @@
   import { fade, fly, scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import DashboardLayout from "../../layouts/DashboardLayout.svelte";
-  import { apiRequest, API_BASE_URL } from "../../services/api.js";
-  import { getToken } from "../../services/token.js";
+  import { apiRequest, apiDownload } from "../../services/api.js";
+  
   import { currentUser } from "../../stores/auth.js";
 
   const PENDING_TICKET_STORAGE_KEY = "hunify_tenant_open_ticket_id";
@@ -280,11 +280,11 @@
     }
     const endpointMatch = trimmed.match(/\/api\/files\/([^/?#]+)/);
     if (endpointMatch && endpointMatch[1]) {
-      return `${API_BASE_URL}/api/files/${encodeURIComponent(decodeURIComponent(endpointMatch[1]))}`;
+      return `/api/files/${encodeURIComponent(decodeURIComponent(endpointMatch[1]))}`;
     }
     const filename = trimmed.split("/").pop() || "";
     return filename
-      ? `${API_BASE_URL}/api/files/${encodeURIComponent(filename)}`
+      ? `/api/files/${encodeURIComponent(filename)}`
       : "";
   }
 
@@ -321,19 +321,7 @@
 
     photoBlobLoading = true;
     try {
-      const token = getToken();
-      /** @type {Record<string, string>} */
-      const headers = {};
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-
-      const res = await fetch(targetPath, { headers });
-      if (!res.ok) {
-        throw new Error(`Gagal memuat foto (HTTP ${res.status})`);
-      }
-
-      const blobResult = await res.blob();
+      const blobResult = (await apiDownload(targetPath)).blob;
       if (seq !== activePhotoFetchSeq) return;
 
       if (typeof URL !== "undefined") {

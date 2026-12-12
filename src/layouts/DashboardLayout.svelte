@@ -3,6 +3,8 @@
   import { cubicOut } from "svelte/easing";
   import LogoutButton from "../components/LogoutButton.svelte";
   import { currentUser } from "../stores/auth.js";
+  import { getHomePathForRole, getNavItemsByRole } from "../lib/routes.js";
+  import { go } from "../lib/navigation.js";
 
   /**
    * @typedef {Object} NavItem
@@ -58,17 +60,11 @@
     return String(raw).toLowerCase();
   });
 
-  let isCaretaker = $derived(effectiveRoleKey === "caretaker");
   let isTenant = $derived(effectiveRoleKey === "tenant");
   let isGuardian = $derived(effectiveRoleKey === "guardian");
+  let isCaretaker = $derived(effectiveRoleKey === "caretaker");
 
-  let routePrefix = $derived.by(() => {
-    if (isTenant) return "/tenant";
-    if (isGuardian) return "/guardian";
-    if (isCaretaker) return "/caretaker";
-    if (effectiveRoleKey === "owner") return "/owner";
-    return "/login";
-  });
+  let routePrefix = $derived(getHomePathForRole(effectiveRoleKey));
 
   let resolvedOwnerName = $derived.by(() => {
     if (ownerName) return ownerName;
@@ -100,16 +96,6 @@
     return cleaned || routePrefix;
   }
 
-  /**
-   * @returns {string}
-   */
-  function getHashPath() {
-    if (typeof window === "undefined") return routePrefix;
-    return normalizePath(window.location.hash);
-  }
-
-  let currentPath = $state(getHashPath());
-
   const assetModules = import.meta.glob("../assets/hunify-logo-dark.*", {
     eager: true,
     import: "default",
@@ -133,133 +119,32 @@
   });
 
   /** @type {NavItem[]} */
-  let navItems = $derived.by(() => {
-    const prefix = routePrefix;
-
-    if (isTenant) {
-      return [
-        { key: "dashboard", label: "Beranda", href: prefix },
-        {
-          key: "announcements",
-          label: "Pengumuman",
-          href: `${prefix}/announcements`,
-        },
-        {
-          key: "reports",
-          label: "Laporan Kerusakan",
-          href: `${prefix}/damage-reports`,
-        },
-        {
-          key: "bills",
-          label: "Tagihan & Pembayaran",
-          href: `${prefix}/bills-payments`,
-        },
-      ];
-    }
-
-    if (isGuardian) {
-      return [
-        { key: "dashboard", label: "Beranda", href: prefix },
-        {
-          key: "announcements",
-          label: "Pengumuman",
-          href: `${prefix}/announcements`,
-        },
-        {
-          key: "bills",
-          label: "Tagihan & Pembayaran",
-          href: `${prefix}/bills-payments`,
-        },
-      ];
-    }
-
-    /** @type {NavItem[]} */
-    const baseItems = [
-      { key: "dashboard", label: "Beranda", href: prefix },
-      {
-        key: "announcements",
-        label: "Pengumuman",
-        href: `${prefix}/announcements`,
-      },
-      {
-        key: "reports",
-        label: "Laporan Kerusakan",
-        href: `${prefix}/maintenance`,
-      },
-      { key: "rooms", label: "Kamar & Penghuni", href: `${prefix}/rooms` },
-      { key: "users", label: "Pengguna", href: `${prefix}/users` },
-      { key: "contracts", label: "Kontrak Sewa", href: `${prefix}/contracts` },
-    ];
-
-    if (!isCaretaker) {
-      baseItems.push({
-        key: "finance",
-        label: "Laporan Keuangan",
-        href: `${prefix}/finance`,
-      });
-    }
-
-    return baseItems;
-  });
-
-  $effect(() => {
-    if (typeof window === "undefined") return;
-
-    const syncPath = () => {
-      currentPath = getHashPath();
-    };
-
-    const syncViewport = () => {
-      isMobileViewport = window.innerWidth <= 768;
-    };
-
-    syncPath();
-    syncViewport();
-    window.addEventListener("hashchange", syncPath);
-    window.addEventListener("popstate", syncPath);
-    window.addEventListener("resize", syncViewport);
-
-    return () => {
-      window.removeEventListener("hashchange", syncPath);
-      window.removeEventListener("popstate", syncPath);
-      window.removeEventListener("resize", syncViewport);
-    };
-  });
+  let navItems = $derived(getNavItemsByRole(effectiveRoleKey));
 
   let resolvedActiveKey = $derived.by(() => {
-    const path = normalizePath(currentPath);
-
-    if (
-      path === "/owner" ||
-      path === "/caretaker" ||
-      path === "/tenant" ||
-      path === "/guardian"
-    ) {
-      return "dashboard";
-    }
-
-    const matched = navItems.find((item) => {
-      if (
-        item.href === "/owner" ||
-        item.href === "/caretaker" ||
-        item.href === "/tenant" ||
-        item.href === "/guardian"
-      ) {
-        return false;
-      }
-      return path === item.href || path.startsWith(`${item.href}/`);
-    });
-
-    if (matched) return matched.key;
-    if (activeKey === "home") return "dashboard";
-    if (activeKey) return activeKey;
-    return "dashboard";
+    if (!activeKey || activeKey === "home") return "dashboard";
+    return activeKey;
   });
 
   let initials = $derived.by(() => {
     const parts = (resolvedOwnerName || "PK").trim().split(/\s+/);
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
+  });
+
+  $effect(() => {
+    if (typeof window === "undefined") return;
+
+    const syncViewport = () => {
+      isMobileViewport = window.innerWidth <= 768;
+    };
+
+    syncViewport();
+    window.addEventListener("resize", syncViewport);
+
+    return () => {
+      window.removeEventListener("resize", syncViewport);
+    };
   });
 
   /**
@@ -276,12 +161,10 @@
 
     if (typeof onNavigate === "function") {
       onNavigate({ ...item, href: targetPath });
+      return;
     }
 
-    if (typeof window !== "undefined") {
-      window.location.hash = `#${targetPath}`;
-      currentPath = targetPath;
-    }
+    go(targetPath);
   }
 
   /**
@@ -290,9 +173,7 @@
   function goToProfile(e) {
     if (e) e.preventDefault();
     isProfileMenuOpen = false;
-    if (typeof window !== "undefined") {
-      window.location.hash = "#/profile";
-    }
+    go("/profile");
   }
 
   function toggleMobileMenu() {
@@ -349,7 +230,7 @@
       </button>
 
       <a
-        href="#{routePrefix}"
+        href={routePrefix}
         class="navbar-brand-link"
         onclick={(e) => navigateTo(e, navItems[0])}
       >
@@ -414,7 +295,7 @@
             transition:fly={{ y: -8, duration: 180, easing: cubicOut }}
           >
             <a
-              href="#/profile"
+              href="/profile"
               class="profile-btn-outline"
               onclick={goToProfile}
             >
@@ -438,7 +319,7 @@
       <nav class="sidebar-menu">
         {#each navItems as item (item.key)}
           <a
-            href="#{item.href}"
+            href={item.href}
             class="sidebar-item {resolvedActiveKey === item.key
               ? 'active'
               : ''}"
@@ -479,7 +360,7 @@
           <nav class="sidebar-menu">
             {#each navItems as item (item.key)}
               <a
-                href="#{item.href}"
+                href={item.href}
                 class="sidebar-item {resolvedActiveKey === item.key
                   ? 'active'
                   : ''}"
