@@ -834,7 +834,10 @@
             >
             <input
               id="add-room-price"
-              type="text"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
               class="field-input"
               bind:value={roomPriceInput}
               placeholder="1500000"
@@ -990,7 +993,10 @@
             >
             <input
               id="edit-room-price"
-              type="text"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
               class="field-input"
               bind:value={roomPriceInput}
               placeholder="Kosongkan jika belum diisi"
