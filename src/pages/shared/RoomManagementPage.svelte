@@ -1,4 +1,4 @@
-<script>
+﻿<script>
   import { onMount } from "svelte";
   import { go } from "../../lib/navigation.js";
 
@@ -1657,13 +1657,6 @@
   }
 
   .field-input,
-  .field-input.field-disabled {
-    background-color: #fdfaf6;
-    color: #a88f7a;
-    border-color: #eee5dc;
-    cursor: not-allowed;
-  }
-
   .field-textarea {
     width: 100%;
     padding: 9px 12px;
@@ -1677,16 +1670,16 @@
     box-sizing: border-box;
   }
 
+  .field-textarea {
+    min-height: 92px;
+    resize: vertical;
+  }
+
   .field-input.field-disabled {
     background-color: #fdfaf6;
     color: #a88f7a;
     border-color: #eee5dc;
     cursor: not-allowed;
-  }
-
-  .field-textarea {
-    min-height: 92px;
-    resize: vertical;
   }
 
   .field-input:focus,
